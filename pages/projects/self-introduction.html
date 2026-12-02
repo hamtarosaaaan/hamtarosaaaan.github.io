@@ -39,6 +39,37 @@
   <main class="markdown-page">
     <div class="container">
       <article class="markdown-article">
+        <!-- 写真と、その下の吹き出し。吹き出しの文は下のリストからランダムに 1 つ出る(🔃 で入れ替え)。
+             文を増やすときは <li> を足す -->
+        <div class="intro-hero">
+          <img class="intro-photo" src="../../img/self-introduction/自分.jpg" alt="板垣の写真">
+          <div class="profile-bubble">
+            <p id="random-phrase" aria-live="polite">最強の象「覇王～ん」</p>
+            <button type="button" class="random-phrase-button" id="random-phrase-button" aria-label="別の文に入れ替える" title="入れ替える">🔃</button>
+          </div>
+          <ul id="random-phrases" hidden>
+            <li>最強の象「覇王～ん」</li>
+            <li>きよしこって誰</li>
+            <li>止まり水（流しそうめんの逆）</li>
+            <li>謝り銭湯，すーまー銭湯</li>
+            <li>カイオーガ馬</li>
+            <li>コングルジャンクリート</li>
+            <li>鶏肉のカクテル「ジン・トリニック」</li>
+            <li>50.5匹0.5ちゃん</li>
+            <li>フォキャッチャ（UFOキャッチャーの略）</li>
+            <li>「乙です」と象</li>
+            <li>瀬戸内海のトナカイ，セトナカイ</li>
+            <li>おやつ買うため，親使う</li>
+            <li>レべチの八百長，ヤオチ</li>
+            <li>チャウチャウ犬「ちがうよ」</li>
+            <li>夏休みガキンチョたちが夢のあと</li>
+            <li>ｳﾜｰ!!</li>
+            <li>柿食へば我は寝るなり法隆寺</li>
+            <li>「みつおだもの」  人間</li>
+            <li>オートロックの大トロ食う</li>
+          </ul>
+        </div>
+
         <!-- 本文 Markdown の場所 -->
         <div id="markdown-output" data-file="../../content/self-introduction.md" class="markdown-content"></div>
       </article>

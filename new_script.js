@@ -1,5 +1,6 @@
 // サイト共通のスクリプト
 // - トップページ: content/projects.json からカード一覧を作り、カテゴリで絞り込む
+//                 自己紹介の下には、toio が記事を運んで横に流れていく帯(ループ)を出す
 // - 全ページ: 背景を流れる toio、「群れを出す」ボタン、ページ上部へ戻るボタン
 (() => {
   // このファイルが置かれている場所 = サイトのルート。
@@ -92,29 +93,125 @@
     return card;
   };
 
-  const loadProjectCards = async (grid) => {
-    const source = grid.dataset.source || 'content/projects.json';
-
+  // projects.json を読む。失敗したら null を返す
+  const loadProjects = async (source) => {
     try {
       const response = await fetch(source);
       if (!response.ok) {
         throw new Error(`Failed to load ${source} (${response.status})`);
       }
-
       const projects = await response.json();
-      if (!Array.isArray(projects) || projects.length === 0) {
-        grid.innerHTML = '<p class="projects-empty">表示できるプロジェクトがありません。</p>';
-        return [];
-      }
-
-      const cards = projects.map(createProjectCard);
-      grid.replaceChildren(...cards);
-      return cards;
+      return Array.isArray(projects) ? projects : [];
     } catch (error) {
       console.error(error);
+      return null;
+    }
+  };
+
+  const renderProjectCards = (grid, projects) => {
+    if (projects === null) {
       grid.innerHTML = '<p class="projects-empty">プロジェクト一覧の読み込みに失敗しました。</p>';
       return [];
     }
+    if (projects.length === 0) {
+      grid.innerHTML = '<p class="projects-empty">表示できるプロジェクトがありません。</p>';
+      return [];
+    }
+    const cards = projects.map(createProjectCard);
+    grid.replaceChildren(...cards);
+    return cards;
+  };
+
+  // ==================== TICKER (自己紹介の下を toio が記事を運んで流れる帯) ====================
+  const TICKER_SPEED = 25; // 1 秒あたりに進む px
+
+  const createTickerItem = (project, isCopy) => {
+    const item = document.createElement('a');
+    item.className = 'ticker-item';
+    item.href = project.href ? fromRoot(project.href) : '#';
+    if (isCopy) {
+      // ループ用の複製は読み上げ・Tab 移動の対象にしない
+      item.setAttribute('aria-hidden', 'true');
+      item.tabIndex = -1;
+    }
+
+    const chip = document.createElement('span');
+    chip.className = 'ticker-chip';
+    if (project.image) {
+      const image = document.createElement('img');
+      image.src = fromRoot(project.image);
+      image.alt = '';
+      image.decoding = 'async';
+      image.loading = 'lazy';
+      chip.appendChild(image);
+    }
+    const title = document.createElement('span');
+    title.className = 'ticker-title';
+    title.textContent = project.title || '';
+    chip.appendChild(title);
+
+    // 記事を運ぶ toio(四角いロボット)
+    const robot = document.createElement('span');
+    robot.className = 'ticker-robot';
+    robot.setAttribute('aria-hidden', 'true');
+
+    item.append(chip, robot);
+    return item;
+  };
+
+  const setupTicker = (ticker, projects) => {
+    if (!projects || projects.length === 0) {
+      ticker.remove();
+      return;
+    }
+
+    const track = document.createElement('div');
+    track.className = 'ticker-track';
+    ticker.replaceChildren(track);
+
+    const makeGroup = (repeat, isCopy) => {
+      const group = document.createElement('div');
+      group.className = 'ticker-group';
+      for (let round = 0; round < repeat; round++) {
+        projects.forEach((project) => {
+          // 2 周目以降は複製なので読み上げ対象から外す
+          group.appendChild(createTickerItem(project, isCopy || round > 0));
+        });
+      }
+      return group;
+    };
+
+    if (reducedMotion) {
+      // 動きを減らす設定のときは流さず、横スクロールで見られるようにする
+      track.appendChild(makeGroup(1, false));
+      ticker.classList.add('is-static');
+      return;
+    }
+
+    const build = () => {
+      // 1 グループの幅が画面幅以上になるまで記事を繰り返し、同じものをもう 1 つ並べる。
+      // トラックを -50% まで動かすと、2 つ目が 1 つ目の位置にぴったり重なってつなぎ目なくループする
+      track.replaceChildren(makeGroup(1, false));
+      const oneSetWidth = track.firstElementChild.scrollWidth || 1;
+      const repeat = Math.max(1, Math.ceil(window.innerWidth / oneSetWidth));
+      const first = makeGroup(repeat, false);
+      track.replaceChildren(first, makeGroup(repeat, true));
+      track.style.animationDuration = `${(first.scrollWidth / TICKER_SPEED).toFixed(1)}s`;
+    };
+
+    build();
+
+    let lastWidth = window.innerWidth;
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (window.innerWidth !== lastWidth) {
+          lastWidth = window.innerWidth;
+          build();
+        }
+      }, 200);
+    });
   };
 
   // ==================== FILTER ====================
@@ -324,6 +421,42 @@
     document.body.appendChild(actions);
   };
 
+  // ==================== RANDOM PHRASE (自己紹介のランダムな文) ====================
+  const setupRandomPhrase = () => {
+    const target = document.getElementById('random-phrase');
+    const list = document.getElementById('random-phrases');
+    const button = document.getElementById('random-phrase-button');
+    if (!target || !list) return;
+
+    const phrases = Array.from(list.querySelectorAll('li'), (item) => item.textContent.trim()).filter(Boolean);
+    if (phrases.length === 0) return;
+
+    // いま出ている文以外から 1 つ選ぶ
+    const pick = () => {
+      const others = phrases.filter((phrase) => phrase !== target.textContent);
+      const pool = others.length > 0 ? others : phrases;
+      target.textContent = pool[Math.floor(Math.random() * pool.length)];
+    };
+
+    pick();
+
+    if (button) {
+      if (phrases.length < 2) {
+        button.hidden = true;
+        return;
+      }
+      // 押すたびに半回転ずつ回る(戻らずに同じ向きへ回り続ける)
+      let turns = 0;
+      button.addEventListener('click', () => {
+        pick();
+        if (!reducedMotion) {
+          turns += 1;
+          button.style.transform = `rotate(${turns * 180}deg)`;
+        }
+      });
+    }
+  };
+
   // ==================== SCROLL TO TOP ====================
   const setupScrollToTop = () => {
     const button = document.createElement('button');
@@ -346,6 +479,7 @@
   // ==================== INIT ====================
   document.addEventListener('DOMContentLoaded', async () => {
     setupScrollToTop();
+    setupRandomPhrase();
 
     if (reducedMotion) {
       // 動きを減らす設定の人には、背景の toio・群れボタン・ヘッダー動画の再生を出さない
@@ -358,10 +492,19 @@
     }
 
     const grid = document.getElementById('projects-grid');
-    if (grid) {
-      const cards = await loadProjectCards(grid);
-      if (cards.length > 0) {
-        setupFilter(grid, cards);
+    const ticker = document.getElementById('works-ticker');
+    if (grid || ticker) {
+      const source = (grid && grid.dataset.source) || (ticker && ticker.dataset.source) || 'content/projects.json';
+      const projects = await loadProjects(source);
+
+      if (ticker) {
+        setupTicker(ticker, projects);
+      }
+      if (grid) {
+        const cards = renderProjectCards(grid, projects);
+        if (cards.length > 0) {
+          setupFilter(grid, cards);
+        }
       }
     }
   });
