@@ -1,4 +1,4 @@
-<img src="img\self-introduction\自分.jpg" alt="板垣の写真" class="markdown-image" style="width:30%;height:auto;display:block;margin:0 auto;">
+<img src="img/self-introduction/自分.jpg" alt="板垣の写真" class="markdown-image" style="width:30%;height:auto;display:block;margin:0 auto;">
 
 ## 自己紹介
 

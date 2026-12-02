@@ -3,47 +3,59 @@
     "title": "SorToio",
     "categories": ["研究"],
     "projectType": "Research Project",
+    "year": "2024",
+    "venues": ["WISS 2024", "UIST 2025"],
+    "awards": ["対話発表賞"],
     "description": "ソートアルゴリズムをtoioロボットの動きで可視化・体験できるシステム。複数のキューブロボットが整列する様子を通じて、アルゴリズムの仕組みを直感的に学べます。",
     "tags": ["toio", "アルゴリズム", "ソート"],
-    "href": "projects/sortoio.html",
+    "href": "pages/projects/sortoio.html",
     "image": "img/SorToio_Concept_p1v2.jpg",
-    "imageAlt": "SorToio の概念図",
-    "headerStyle": "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+    "imageAlt": "SorToio の概念図"
+  },
+  {
+    "title": "SorTale",
+    "categories": ["研究"],
+    "projectType": "Research Project",
+    "year": "2026",
+    "venues": ["インタラクション2026", "UbiComp 2026"],
+    "awards": ["インタラクティブ発表賞 ×2"],
+    "description": "人形劇の形式でソートアルゴリズムを表現するシステム．ソートに興味を持ってもらうことを目的としています．",
+    "tags": ["toio", "ストーリーテリング", "ソート"],
+    "href": "pages/projects/sortale.html",
+    "image": "img/SorTale/SorTale_Concept.jpg",
+    "imageAlt": "SorTale のサムネイル"
+  },
+  {
+    "title": "Copypen",
+    "categories": ["制作"],
+    "projectType": "Class Project",
+    "year": "2023",
+    "description": "紙をこすって模様を浮かび上がらせる「フロッタージュ」の手法で，イラストをコピペできるペンです．3年次の科目「プロジェクト学習」で制作しました．",
+    "tags": ["M5Stack", "ハードウェア", "チーム開発"],
+    "href": "pages/projects/copypen.html",
+    "image": "img/Copypen/copypen-concept.jpg",
+    "imageAlt": "Copypen の写真"
+  },
+  {
+    "title": "三枚組み手ボックスジェネレータ",
+    "categories": ["制作", "趣味"],
+    "projectType": "Hobby Project",
+    "year": "2025",
+    "description": "「ギザギザが少ない箱」を組むためのジェネレータを作成しました．箱の情報量を減らすことで，中が見やすいアクリルケースなどが作れます．",
+    "tags": ["レーザーカッター", "Web"],
+    "href": "pages/projects/skbg.html",
+    "image": "img/SKBG/SKBG_concept.jpg",
+    "imageAlt": "三枚組み手で組んだ箱"
+  },
+  {
+    "title": "ダサセーターを作ろう！",
+    "categories": ["趣味", "ブログ"],
+    "projectType": "Hobby Project",
+    "year": "2025",
+    "description": "ダサセーターを作って，大学の教授陣に着せました．未来大アドベントカレンダー2025で書いたブログです．",
+    "tags": ["ダサセーター", "アドベントカレンダー"],
+    "href": "pages/projects/dasase-ta.html",
+    "image": "img/Dasase-ta/dasase-ta_title.webp",
+    "imageAlt": "ダサセーターを作ろう のサムネイル"
   }
-    ,
-    {
-      "title": "SorTale",
-      "categories": ["研究"],
-      "projectType": "Research Project",
-      "description": "人形劇の形式でソートアルゴリズムを表現するシステム．ソートに興味を持ってもらうためを目的としています．",
-      "tags": ["toio", "ストーリーテリング", "ソート"],
-      "href": "projects/sortale.html",
-      "image": "img/SorTale/SorTale_Concept.png",
-      "imageAlt": "SorTale のサムネイル",
-      "headerStyle": "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)"
-    }
-    ,
-    {
-      "title": "ダサセーターを作ろう！",
-      "categories": ["趣味", "ブログ"],
-      "projectType": "Hobby Project",
-      "description": "ダサセーターを作って，大学の教授陣に着せました．未来大アドベントカレンダー2025で書いたブログです．",
-      "tags": ["ダサセーター", "アドベントカレンダー"],
-      "href": "projects/dasase-ta.html",
-      "image": "img/Dasase-ta/dasase-ta_title.webp",
-      "imageAlt": "ダサセーターを作ろう のサムネイル",
-      "headerStyle": "linear-gradient(135deg, #111111 0%, #666666 100%)"
-    }
-,
-    {
-      "title": "自己紹介",
-      "categories": ["ブログ"],
-      "projectType": "Self Introduction",
-      "description": "板垣智也の自己紹介ページ。研究や制作の簡単な紹介を掲載しています。",
-      "tags": ["プロフィール"],
-      "href": "projects/self-introduction.html",
-      "image": "img/self-introduction/自分.jpg",
-      "imageAlt": "自己紹介のサムネイル",
-      "headerStyle": "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
-    }
 ]

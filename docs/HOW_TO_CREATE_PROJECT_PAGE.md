@@ -9,7 +9,7 @@ Markdown ベースのプロジェクトページを作成する手順です。
 - HTML テンプレート: `templates/project-template.html`
 - Markdown テンプレート: `templates/content-template.md`
 - 一覧データ: `content/projects.json`
-- HTML は `pages/` 配下に置く構成です
+- トップページは `index.html`、各プロジェクトのページは `pages/projects/` 配下に置く構成です
 
 ## 2. ファイルを作成する
 
@@ -28,12 +28,21 @@ Markdown ベースのプロジェクトページを作成する手順です。
 ```html
 <!-- 変更前 -->
 <title>PROJECT_TITLE - Tomoya Itagaki</title>
-<meta name="description" content="PROJECT_TITLEのプロジェクト詳細ページ">
+<meta name="description" content="PROJECT_DESCRIPTION">
 
 <!-- 変更後 -->
 <title>Copypen - Tomoya Itagaki</title>
-<meta name="description" content="Copypenのプロジェクト詳細ページ">
+<meta name="description" content="Copypen がどんな作品かを 1 文で">
 ```
+
+`<head>` の中には、同じ言葉がほかにも出てきます。エディタの一括置換で次の 4 つをまとめて書き換えてください。
+
+| 置き換える言葉 | 入れるもの | 例 |
+|---|---|---|
+| `PROJECT_TITLE` | 作品名 | `Copypen` |
+| `PROJECT_DESCRIPTION` | 検索結果や SNS のカードに出る説明文 | `Copypen がどんな作品かを 1 文で` |
+| `PROJECT_ID` | HTML と Markdown のファイル名(拡張子なし) | `copypen` |
+| `img/PROJECT_IMAGE.jpg` | SNS に貼ったときに出る画像のパス | `img/copypen.jpg` |
 
 ```html
 <!-- 変更前 -->
@@ -50,7 +59,7 @@ Markdown ベースのプロジェクトページを作成する手順です。
 <div id="markdown-output" data-file="../../content/PROJECT_ID.md" class="markdown-content"></div>
 
 <!-- 変更後 -->
-<div id="markdown-output" data-file="content/copypen.md" class="markdown-content"></div>
+<div id="markdown-output" data-file="../../content/copypen.md" class="markdown-content"></div>
 ```
 
 ### Step 3: Markdown ファイルを作成
@@ -77,7 +86,10 @@ Markdown ベースのプロジェクトページを作成する手順です。
 ```markdown
 **太字**
 *イタリック*
+`コード`
 ```
+
+`_` を使った強調(`_イタリック_`)には対応していません。
 
 ### リスト
 
@@ -93,13 +105,19 @@ Markdown ベースのプロジェクトページを作成する手順です。
 [リンクテキスト](URL)
 ```
 
+`https://` で始まる外部リンクは新しいタブで開きます。
+
 ### 画像
 
 ```markdown
-<img src="img/filename.png" alt="説明" class="markdown-image">
+<img src="img/filename.png" alt="説明" class="markdown-image" loading="lazy">
 ```
 
-**注意**: `<img>` タグを使用してください（`![alt](url)` ではなく）
+`![説明](img/filename.png)` と書いても同じ見た目で表示されます。
+
+- パスはサイトのルートからの位置で書きます（`img/...`）。区切りは `\` ではなく `/` を使ってください
+- `loading="lazy"` を付けると、画面に近づくまで読み込みを待つのでページが軽くなります
+- 写真は横 1600px 程度までに縮小してから置くと、読み込みが速くなります
 
 ### YouTube 埋め込み
 
@@ -111,13 +129,13 @@ Markdown ベースのプロジェクトページを作成する手順です。
 
 ### HTML を含める
 
-Markdown 内に HTML タグを直接含めることができます：
+Markdown 内に HTML タグを直接含めることができます。**タグで始まる行だけ**がそのまま HTML として出力されるので、1 つの要素は 1 行にまとめて書いてください。
 
 ```markdown
-<div class="custom-class">
-  カスタム HTML コンテンツ
-</div>
+<div class="custom-class">カスタム HTML コンテンツ</div>
 ```
+
+note などの埋め込みコード（`<iframe>` と `<script>` のセット）も、1 行にまとめて貼れば動きます。
 
 ## 4. プロジェクトをリストに追加
 
@@ -128,18 +146,31 @@ Markdown 内に HTML タグを直接含めることができます：
 ```json
 {
   "title": "Copypen",
-  "category": "開発",
+  "categories": ["研究"],
   "projectType": "Product Design",
   "description": "作品の説明",
   "tags": ["Design", "UX"],
-  "href": "projects/copypen.html",
-  "image": "img/copypen-image.jpg",
+  "href": "pages/projects/copypen.html",
+  "image": "img/copypen.jpg",
   "imageAlt": "Copypen の画像"
 }
 ```
 
+### 年・発表先・受賞の書き方（どれも省略できます）
+
+```json
+"year": "2024",
+"venues": ["WISS 2024", "UIST 2025"],
+"awards": ["対話発表賞"]
+```
+
+- `year` は種類（`projectType`）の横に表示されます
+- `venues` は発表先で、黒いバッジになります
+- `awards` は受賞で、青いバッジになります
+
 ### 画像の使い方
 
+- `href` と `image` は、サイトのルートからのパスで書きます
 - `image` に画像ファイルのパスを入れると、カード上部に表示されます
 - `imageAlt` は画像の説明文です
 - `image` がない場合は `headerStyle` のグラデーションが表示されます
@@ -147,15 +178,24 @@ Markdown 内に HTML タグを直接含めることができます：
 - 詳細ページ本文の画像は **横 1200px 以上** を目安にするときれいです
 - 画像は `object-fit: cover` で表示されるため、端が少し切れても大丈夫な構図にすると安全です
 
-### tags の使い方
+### categories と tags の使い方
 
-- `tags` は一覧カードのラベルです
-- `研究`, `開発`, `ブログ` を入れると、今の絞り込みボタンに反映されます
-- `Python`, `toio`, `Algorithm` のような技術タグもそのまま追加できます
+- `categories` は絞り込みボタン用の分類です。複数指定できます
+- `tags` は一覧カードに表示されるラベルです。`Python`, `toio` のような技術タグを自由に入れられます
+- 今あるボタンは `研究` / `制作` / `趣味` / `ブログ` です
+- 絞り込みボタンを増やすときは、`index.html` の `filter-btn` を 1 行コピーして `data-filter` を変えます
 
-## 5. 完成！
+## 5. お知らせに書く
 
-プロジェクトページが完成しました。`pages/index.html` の一覧は `content/projects.json` を元に表示されます。
+ページを足したら、`content/news.md` の一番上に 1 行足しておくと、トップページとお知らせページに表示されます。
+
+```markdown
+- **2026/11/10** Copypen のページを追加しました．
+```
+
+## 6. 完成！
+
+プロジェクトページが完成しました。トップページ（`index.html`）の一覧は `content/projects.json` を元に表示されます。
 
 ## テンプレートファイル一覧
 

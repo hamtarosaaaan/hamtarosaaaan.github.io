@@ -2,11 +2,94 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=pages/index.html">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tomoya Itagaki</title>
+  <meta name="description" content="板垣智也がこれまでに作ってきた研究・制作物をまとめたサイトです。">
+  <link rel="canonical" href="https://hamtarosaaaan.github.io/">
+  <link rel="icon" href="toio.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tomoya Itagaki">
+  <meta property="og:title" content="板垣のやってきたことサイト">
+  <meta property="og:description" content="板垣智也がこれまでに作ってきた研究・制作物をまとめたサイトです。">
+  <meta property="og:url" content="https://hamtarosaaaan.github.io/">
+  <meta property="og:image" content="https://hamtarosaaaan.github.io/img/SorToio_Concept_p1v2.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="new_style.css">
 </head>
 <body>
-  <p><a href="pages/index.html">pages/index.html</a> に移動します。</p>
+  <nav class="navbar" aria-label="サイト内メニュー">
+    <div class="navbar-container">
+      <ul class="navbar-menu navbar-menu-end">
+        <li><a href="pages/news.html">お知らせ</a></li>
+        <li><a href="pages/projects/self-introduction.html">About</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <video class="page-header-video" src="video/sortoio-bubble.mp4" poster="video/sortoio-bubble-poster.jpg" autoplay loop muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+    <div class="page-header-cover" aria-hidden="true"></div>
+    <div class="container">
+      <div class="title-panel">
+        <h1 class="page-title">板垣のやってきたことサイト</h1>
+        <p class="page-subtitle">これまで作ってきたものを置いておきます</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 自己紹介の短い版。くわしい内容は content/self-introduction.md に書く -->
+    <section class="profile" aria-label="プロフィール">
+      <div class="container profile-inner">
+        <div class="profile-photo">
+          <img src="img/self-introduction/自分.jpg" alt="板垣智也の写真" width="112" height="112">
+        </div>
+        <div class="profile-text">
+          <p class="profile-name">板垣 智也<span>Tomoya Itagaki</span></p>
+          <p class="profile-affiliation">公立はこだて未来大学大学院</p>
+          <p class="profile-summary">小型ロボット「toio」を使って，ソートアルゴリズムへの興味喚起を研究しています．</p>
+          <p class="profile-links"><a href="pages/projects/self-introduction.html">自己紹介を見る →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="works-section" aria-label="作ったもの一覧">
+      <div class="container">
+        <!-- ボタンを増やすときは data-filter に projects.json の categories か tags の値を入れる -->
+        <div class="filter-tabs" role="group" aria-label="カテゴリで絞る">
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">すべて</button>
+          <button type="button" class="filter-btn" data-filter="研究" aria-pressed="false">研究</button>
+          <button type="button" class="filter-btn" data-filter="制作" aria-pressed="false">制作</button>
+          <button type="button" class="filter-btn" data-filter="趣味" aria-pressed="false">趣味</button>
+          <button type="button" class="filter-btn" data-filter="ブログ" aria-pressed="false">ブログ</button>
+        </div>
+        <div class="works-grid" id="projects-grid" data-source="content/projects.json">
+          <noscript><p class="projects-empty">一覧の表示には JavaScript が必要です。</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <section class="markdown-page">
+      <div class="container">
+        <article class="markdown-article">
+          <div class="markdown-content home-markdown">
+            <h2 class="markdown-heading level-2">お知らせ</h2>
+            <!-- content/news.md の上から 3 件だけを表示する。件数は data-limit で変えられる -->
+            <div id="markdown-output" data-file="content/news.md" data-limit="3"></div>
+            <p class="more-link"><a href="pages/news.html">お知らせをすべて見る →</a></p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Tomoya Itagaki</p>
+    </div>
+  </footer>
+
+  <script src="new_script.js"></script>
+  <script src="markdown-page.js"></script>
 </body>
 </html>

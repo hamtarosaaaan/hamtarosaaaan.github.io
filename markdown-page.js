@@ -1,163 +1,184 @@
-document.addEventListener('DOMContentLoaded', async () => {
-  const outputElement = document.getElementById('markdown-output');
+// Markdown ファイルを読み込んで、#markdown-output の中に HTML として表示する。
+// 対応している書き方は docs/HOW_TO_CREATE_PROJECT_PAGE.md を参照。
+(() => {
+  // このファイルが置かれている場所 = サイトのルート。
+  // Markdown 内の "img/..." のようなパスは、ここを基準に解決する。
+  const siteRoot = new URL('.', document.currentScript.src);
 
-  if (!outputElement) {
-    return;
-  }
-
-  let markdown = '';
-  const pathname = window.location.pathname.replace(/\\/g, '/');
-  const pageDepthPrefix = pathname.includes('/pages/projects/') ? '../../' : pathname.includes('/pages/') ? '../' : './';
-
-  const resolveAssetUrl = (value) => {
-    if (!value) {
-      return value;
+  const resolveUrl = (value) => {
+    if (!value || /^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(value)) {
+      return value; // ページ内リンクや https: などはそのまま
     }
-
-    if (/^(https?:|data:|mailto:|tel:|#|\/)/i.test(value)) {
-      return value;
-    }
-
     try {
-      return new URL(`${pageDepthPrefix}${value}`, window.location.href).href;
+      return new URL(value.replace(/\\/g, '/'), siteRoot).href;
     } catch {
       return value;
     }
   };
 
-  const rewriteAssetUrlsInHtml = (html) => html
-    .replace(/\b(src|href)=("|')([^"']+)\2/gi, (match, attr, quote, value) => {
-      return `${attr}=${quote}${resolveAssetUrl(value)}${quote}`;
-    });
+  const isExternal = (url) => /^(https?:)?\/\//i.test(url);
 
-  // Try to get markdown from data-file attribute (external file)
-  const dataFile = outputElement.dataset.file;
-  if (dataFile) {
-    try {
-      const response = await fetch(dataFile);
-      if (response.ok) {
-        markdown = await response.text();
-      } else {
-        console.error(`Failed to load markdown file: ${dataFile}`);
-        return;
-      }
-    } catch (error) {
-      console.error(`Error loading markdown file: ${error}`);
-      return;
-    }
-  } else {
-    // Fall back to inline markdown in <script type="text/markdown" id="markdown-source">
-    const sourceElement = document.getElementById('markdown-source');
-    if (!sourceElement) {
-      return;
-    }
-    markdown = sourceElement.textContent.replace(/^\s+|\s+$/g, '');
-  }
+  const escapeHtml = (value) => value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
-  outputElement.innerHTML = renderMarkdown(markdown);
+  // 生の HTML 行に含まれる src / href をサイトルート基準に直す
+  const rewriteUrlsInHtml = (html) => html.replace(
+    /\b(src|href)=("|')([^"']+)\2/gi,
+    (_, attr, quote, value) => `${attr}=${quote}${resolveUrl(value)}${quote}`
+  );
 
-  function renderMarkdown(input) {
-    const lines = input.split(/\r?\n/);
+  const formatInline = (value) => {
+    // コード・画像・リンクは先に取り出しておき、中身が強調記法として誤変換されないようにする
+    const stash = [];
+    const keep = (html) => `\u0000${stash.push(html) - 1}\u0000`;
+
+    let output = value
+      .replace(/`([^`]+)`/g, (_, code) => keep(`<code>${escapeHtml(code)}</code>`))
+      .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => keep(
+        `<img src="${escapeHtml(resolveUrl(url))}" alt="${escapeHtml(alt)}" class="markdown-image" loading="lazy">`
+      ))
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, url) => {
+        const external = isExternal(url) ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return keep(`<a href="${escapeHtml(resolveUrl(url))}"${external}>${formatInline(text)}</a>`);
+      });
+
+    output = escapeHtml(output)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+    return output.replace(/\u0000(\d+)\u0000/g, (_, index) => stash[Number(index)]);
+  };
+
+  const renderMarkdown = (input) => {
     const html = [];
-    const stack = [];
-    let inCodeBlock = false;
-    let codeBuffer = [];
+    let openList = null; // 'ul' | 'ol' | null
+    let codeBuffer = null; // コードブロックの中にいる間だけ配列
 
-    const closeLists = () => {
-      while (stack.length && (stack[stack.length - 1] === 'ul' || stack[stack.length - 1] === 'ol')) {
-        html.push(`</${stack.pop()}>`);
+    const closeList = () => {
+      if (openList) {
+        html.push(`</${openList}>`);
+        openList = null;
       }
     };
 
-    const escapeHtml = (value) => value
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-
-    const formatInline = (value) => {
-      let output = escapeHtml(value);
-      output = output.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      output = output.replace(/__(.+?)__/g, '<strong>$1</strong>');
-      output = output.replace(/\*(.+?)\*/g, '<em>$1</em>');
-      output = output.replace(/_(.+?)_/g, '<em>$1</em>');
-      output = output.replace(/`(.+?)`/g, '<code>$1</code>');
-      output = output.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, url) => `<a href="${resolveAssetUrl(url)}" target="_blank" rel="noopener noreferrer">${text}</a>`);
-      return output;
+    const pushListItem = (type, text) => {
+      if (openList !== type) {
+        closeList();
+        html.push(`<${type} class="markdown-list">`);
+        openList = type;
+      }
+      html.push(`<li>${formatInline(text)}</li>`);
     };
 
-    for (const rawLine of lines) {
-      const line = rawLine.trimEnd();
-      const trimmed = line.trim();
+    const flushCode = () => {
+      html.push(`<pre class="markdown-code"><code>${escapeHtml(codeBuffer.join('\n'))}</code></pre>`);
+      codeBuffer = null;
+    };
 
-      if (trimmed.startsWith('```')) {
-        if (inCodeBlock) {
-          html.push(`<pre class="markdown-code"><code>${escapeHtml(codeBuffer.join('\n'))}</code></pre>`);
-          codeBuffer = [];
-          inCodeBlock = false;
+    for (const rawLine of input.split(/\r?\n/)) {
+      const line = rawLine.trim();
+
+      if (line.startsWith('```')) {
+        if (codeBuffer) {
+          flushCode();
         } else {
-          closeLists();
-          inCodeBlock = true;
+          closeList();
+          codeBuffer = [];
         }
         continue;
       }
 
-      if (inCodeBlock) {
+      if (codeBuffer) {
         codeBuffer.push(rawLine);
         continue;
       }
 
-      if (!trimmed) {
-        closeLists();
+      if (!line) {
+        closeList();
         continue;
       }
 
-      if (/^<[^>]+>/.test(trimmed)) {
-        closeLists();
-        html.push(rewriteAssetUrlsInHtml(trimmed));
+      // HTML タグで始まる行はそのまま出力する
+      if (/^<[^>]+>/.test(line)) {
+        closeList();
+        html.push(rewriteUrlsInHtml(line));
         continue;
       }
 
-      const headingMatch = trimmed.match(/^(#{1,3})\s+(.*)$/);
-      if (headingMatch) {
-        closeLists();
-        const level = headingMatch[1].length + 1;
-        html.push(`<h${level} class="markdown-heading level-${level}">${formatInline(headingMatch[2])}</h${level}>`);
+      // "# 見出し" はページタイトル(h1)の下に入るので、1 段下げて h2 から始める
+      const heading = line.match(/^(#{1,3})\s+(.*)$/);
+      if (heading) {
+        closeList();
+        const level = heading[1].length + 1;
+        html.push(`<h${level} class="markdown-heading level-${level}">${formatInline(heading[2])}</h${level}>`);
         continue;
       }
 
-      const unorderedMatch = trimmed.match(/^[-*+]\s+(.*)$/);
-      if (unorderedMatch) {
-        if (stack[stack.length - 1] !== 'ul') {
-          closeLists();
-          stack.push('ul');
-          html.push('<ul class="markdown-list">');
-        }
-        html.push(`<li>${formatInline(unorderedMatch[1])}</li>`);
+      const unordered = line.match(/^[-*+]\s+(.*)$/);
+      if (unordered) {
+        pushListItem('ul', unordered[1]);
         continue;
       }
 
-      const orderedMatch = trimmed.match(/^\d+\.\s+(.*)$/);
-      if (orderedMatch) {
-        if (stack[stack.length - 1] !== 'ol') {
-          closeLists();
-          stack.push('ol');
-          html.push('<ol class="markdown-list">');
-        }
-        html.push(`<li>${formatInline(orderedMatch[1])}</li>`);
+      const ordered = line.match(/^\d+\.\s+(.*)$/);
+      if (ordered) {
+        pushListItem('ol', ordered[1]);
         continue;
       }
 
-      closeLists();
-      html.push(`<p>${formatInline(trimmed)}</p>`);
+      closeList();
+      html.push(`<p>${formatInline(line)}</p>`);
     }
 
-    if (inCodeBlock) {
-      html.push(`<pre class="markdown-code"><code>${escapeHtml(codeBuffer.join('\n'))}</code></pre>`);
+    if (codeBuffer) {
+      flushCode();
     }
-
-    closeLists();
+    closeList();
     return html.join('\n');
-  }
-});
+  };
+
+  // innerHTML で入れた <script> は実行されないので、作り直して実行させる
+  // (note などの埋め込みコードを Markdown に貼れるようにするため)
+  const activateScripts = (container) => {
+    container.querySelectorAll('script').forEach((inert) => {
+      const script = document.createElement('script');
+      for (const { name, value } of inert.attributes) {
+        script.setAttribute(name, value);
+      }
+      script.textContent = inert.textContent;
+      inert.replaceWith(script);
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const output = document.getElementById('markdown-output');
+    const file = output && output.dataset.file;
+    if (!file) {
+      return;
+    }
+
+    try {
+      const response = await fetch(file);
+      if (!response.ok) {
+        throw new Error(`Failed to load ${file} (${response.status})`);
+      }
+      output.innerHTML = renderMarkdown(await response.text());
+
+      // data-limit="3" のように指定すると、リストの先頭 3 件だけを残す(トップページのお知らせ用)
+      const limit = Number(output.dataset.limit);
+      if (limit > 0) {
+        output.querySelectorAll('li').forEach((item, index) => {
+          if (index >= limit) item.remove();
+        });
+      }
+      activateScripts(output);
+    } catch (error) {
+      console.error(error);
+      output.innerHTML = '<p>本文の読み込みに失敗しました。</p>';
+    }
+  });
+})();

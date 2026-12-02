@@ -1,36 +1,47 @@
 <!DOCTYPE html>
+<!-- 使い方: docs/HOW_TO_CREATE_PROJECT_PAGE.md
+     PROJECT_ID / PROJECT_TITLE / PROJECT_DESCRIPTION / PROJECT_IMAGE とサブタイトルを書き換える -->
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PROJECT_TITLE - Tomoya Itagaki</title>
-  <meta name="description" content="PROJECT_TITLEのプロジェクト詳細ページ">
+  <meta name="description" content="PROJECT_DESCRIPTION">
+  <link rel="canonical" href="https://hamtarosaaaan.github.io/pages/projects/PROJECT_ID.html">
+  <link rel="icon" href="../../toio.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tomoya Itagaki">
+  <meta property="og:title" content="PROJECT_TITLE">
+  <meta property="og:description" content="PROJECT_DESCRIPTION">
+  <meta property="og:url" content="https://hamtarosaaaan.github.io/pages/projects/PROJECT_ID.html">
+  <meta property="og:image" content="https://hamtarosaaaan.github.io/img/PROJECT_IMAGE.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../new_style.css">
 </head>
 <body>
-  <nav class="navbar">
+  <nav class="navbar" aria-label="ページ移動">
     <div class="navbar-container">
       <ul class="navbar-menu">
-        <li><a href="../index.html" class="back-link" aria-label="プロジェクト一覧に戻る">← 一覧へ</a></li>
+        <li><a href="../../">← 一覧へ</a></li>
       </ul>
     </div>
   </nav>
 
-  <section class="page-header simple-header markdown-header">
+  <header class="page-header markdown-header">
     <div class="container">
       <div class="title-panel">
-        <!-- 作品名 -->
+        <!-- タイトル -->
         <h1 class="page-title">PROJECT_TITLE</h1>
-        <!-- 作品の短い説明 -->
+        <!-- サブタイトル -->
         <p class="page-subtitle">プロジェクトの概要がここに入ります</p>
       </div>
     </div>
-  </section>
+  </header>
 
   <main class="markdown-page">
     <div class="container">
       <article class="markdown-article">
-        <!-- 本文ファイルの場所を変更 -->
+        <!-- 本文 Markdown の場所 -->
         <div id="markdown-output" data-file="../../content/PROJECT_ID.md" class="markdown-content"></div>
       </article>
     </div>

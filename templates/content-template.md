@@ -39,7 +39,7 @@
 - 本文用: 横 `1200px` 以上
 - 端が少し切れてもよい構図にすると見栄えが安定します
 
-<img src="img/example.png" alt="プロジェクトの画像" class="markdown-image">
+<img src="img/example.png" alt="プロジェクトの画像" class="markdown-image" loading="lazy">
 
 ### 参考資料
 
