@@ -431,11 +431,25 @@
     const phrases = Array.from(list.querySelectorAll('li'), (item) => item.textContent.trim()).filter(Boolean);
     if (phrases.length === 0) return;
 
-    // いま出ている文以外から 1 つ選ぶ
+    // トランプの山札のように、全部の文をシャッフルして上から順に出す。
+    // 山が空になったら切り直すので、全部出るまで同じ文はかぶらない
+    let deck = [];
+    const shuffle = (items) => {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      return items;
+    };
     const pick = () => {
-      const others = phrases.filter((phrase) => phrase !== target.textContent);
-      const pool = others.length > 0 ? others : phrases;
-      target.textContent = pool[Math.floor(Math.random() * pool.length)];
+      if (deck.length === 0) {
+        deck = shuffle([...phrases]);
+        // 切り直した直後に、いま出ている文がまた出ないようにする
+        if (deck.length > 1 && deck[deck.length - 1] === target.textContent) {
+          [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
+        }
+      }
+      target.textContent = deck.pop();
     };
 
     pick();

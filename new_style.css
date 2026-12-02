@@ -511,7 +511,7 @@ a {
   width: 330px;
   max-width: 100%;
   margin-top: 18px;
-  padding: 8px 8px 8px 14px;
+  padding: 8px;
   border: 1.5px solid var(--ink);
   border-radius: 14px;
   background: #fff;
@@ -519,9 +519,12 @@ a {
   line-height: 1.5;
 }
 
+/* 文は中央ぞろえ。右のボタンと同じ幅(30px + 間 10px)を左にも空けて、吹き出しの真ん中にそろえる */
 .profile-bubble p {
   flex: 1;
   min-width: 0;
+  margin-left: 40px;
+  text-align: center;
 }
 
 /* しっぽ(上の写真の方を向く)。枠線の三角の上に白い三角を重ねる */
