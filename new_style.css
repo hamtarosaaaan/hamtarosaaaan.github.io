@@ -587,6 +587,34 @@ a {
   text-decoration-color: var(--accent);
 }
 
+/* X・Instagram へのリンク */
+.profile-sns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.profile-sns a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.profile-sns a:hover {
+  color: var(--accent);
+}
+
+.profile-sns svg {
+  flex-shrink: 0;
+}
+
 /* ==================== WORKS (トップページの一覧) ==================== */
 .works-section {
   background: #fafafa;
